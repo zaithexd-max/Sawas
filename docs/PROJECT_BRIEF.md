@@ -3,8 +3,9 @@
 Status: awaiting the owner's project choice.
 
 Repository name: Sawas
-Requested visibility: public
-GitHub owner: to be verified after sign-in
+Visibility: public
+GitHub owner: zaithexd-max
+Repository: https://github.com/zaithexd-max/Sawas
 
 ## Decisions needed
 
