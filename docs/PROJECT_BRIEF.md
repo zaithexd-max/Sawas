@@ -1,6 +1,6 @@
 # Sawas project brief
 
-Status: first website implemented; independent review and publication pending.
+The 2D and 3D map is ready for review. See [browser results](MAP_RESULTS.md).
 
 Repository name: Sawas
 Visibility: public

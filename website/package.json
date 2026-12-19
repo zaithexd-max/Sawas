@@ -6,6 +6,6 @@
   "scripts": {
     "start": "node server.mjs",
     "test": "node --test tests/data.test.mjs",
-    "check": "node --check dist/app.js && node --check dist/data.js && node --check server.mjs"
+    "check": "node --check dist/app.js && node --check dist/city.js && node --check dist/data.js && node --check server.mjs"
   }
 }
