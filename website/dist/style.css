@@ -8,4 +8,17 @@
 .stat-top{font-size:14px}.stat-foot{font-size:12px}.dataset-banner{font-size:13px}.dataset-banner>div{min-width:0;overflow-wrap:anywhere}.dataset-banner button{font-size:13px}.panel-heading p{font-size:13px}.map-tabs button{font-size:13px}.map-count{font-size:12px}.map-footer{font-size:12px}.attention-copy{font-size:14px}.priority-item{min-width:0}.priority-item>span:not(.priority-number){min-width:0;overflow-wrap:anywhere}.priority-item strong{font-size:13px}.priority-item small{font-size:12px}.view-all{font-size:13px}.lab-note strong{font-size:13px}.lab-note p{font-size:12px}.search-field input{font-size:13px;width:175px}.select-wrapper select{font-size:13px}.well-cell button{font-size:14px}.well-cell small{font-size:12px}td{font-size:13px}th{font-size:12px;position:relative}.status-badge{font-size:13px}.table-footer{font-size:12px}.section-kicker{font-size:11px}.page-footer{font-size:12px}.nav-label{font-size:12px}.workspace-footer{font-size:13px}.model-note p{font-size:13px}.model-note button{font-size:13px}.dialog-footer .text-button{font-size:14px}.upload-help p{font-size:13px}.schema-table td,.schema-table th{font-size:14px}
 @media(max-width:1200px){.stat-top{font-size:12px}.map-tabs button{font-size:12px}.map-count{font-size:11px}.search-field input{width:140px}}
 @media(max-width:760px){.stat-top{font-size:12px}.stat-foot{font-size:11px}.dataset-banner{font-size:12px}.dataset-banner button{font-size:12px}.map-tabs button{font-size:12px}.priority-item strong{font-size:12px}.priority-item small{font-size:11px}.search-field input{width:100%}.table-footer{font-size:11px}.page-footer{font-size:11px}.table-controls .select-wrapper{flex:none}.heading-actions .button{font-size:14px}}
+.sidebar{overflow-y:auto}
+.sidebar-navs{display:flex;flex-direction:column}
+.marker-amber .marker-inner{color:#142d39}
+.toast{opacity:0;pointer-events:none;transform:translateY(8px);transition:opacity .15s,transform .15s}
+.toast.is-visible{opacity:1;pointer-events:none;transform:none}
+.toast:empty{opacity:0!important;transition:none!important}
+.stat-top,.stat-foot,.panel-heading p,.map-count,.map-footer,.map-footer-note,.attention-copy,.priority-item small,.table-footer,.page-footer,.well-cell small,.section-kicker,.detail-fields dt,.upload-help,.dialog-description,.report-card p,.guide-main>p,.guide-aside p,.breadcrumb,.privacy-pill{color:#4e626c}
+.status-badge{color:#435364}
+.status-red{color:#9d2d3e}
+.status-amber{color:#7c5514}
+.status-green{color:#236752}
+.map-tabs{flex-wrap:wrap}
+@media(max-width:760px){.sidebar-navs{display:flex;flex-direction:row;flex-wrap:wrap;width:100%;margin-top:12px;gap:2px}.sidebar-navs>nav{display:flex;flex:none;gap:2px}.sidebar-navs .nav-item{width:auto;flex:none;padding:10px 7px;gap:5px;font-size:11px}.sidebar-navs .nav-item .icon{height:14px;width:14px}#sidebar-upload{display:none}.map-toolbar{flex-wrap:wrap;gap:8px}.map-count{display:inline-block}.map-tabs button{min-height:40px;padding:8px 10px}.map-caption{top:10px;bottom:auto;left:10px;max-width:calc(100% - 64px)}.priority-list{grid-template-columns:1fr;gap:0}.priority-item{align-items:center;min-height:48px}.priority-number{display:flex}.priority-item>.icon{display:block}.table-controls{flex-wrap:wrap}.search-field{min-width:190px}.table-controls .select-wrapper{flex:1 1 130px}.select-wrapper select{width:100%;min-height:44px}.pagination .icon-button{min-height:44px;min-width:44px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}

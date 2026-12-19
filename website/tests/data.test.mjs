@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
 import { parseCSV, loadWells, filterWells, toCSV, DEMO_WELLS } from '../dist/data.js';
 
 test('handles Excel BOM, CRLF, quoted commas, escaped quotes, and multiline names', () => {
@@ -38,4 +39,34 @@ test('combines search and status without changing the original dataset',()=>{
 });
 test('export round trip preserves records and missing values',()=>{
   assert.deepEqual(loadWells(toCSV(DEMO_WELLS)),DEMO_WELLS);
+});
+test('handles quoted headers and leading blank lines in parseCSV and loadWells',()=>{
+  const text='\r\n"id","name","latitude","longitude","status"\r\nFX-Q1,"Quoted Header Well",13.75,100.5,red\r\n';
+  assert.deepEqual(parseCSV(text)[0],['id','name','latitude','longitude','status']);
+  const wells=loadWells(text);
+  assert.equal(wells.length,1);assert.equal(wells[0].id,'FX-Q1');assert.equal(wells[0].status,'red');
+});
+test('validates shared fictional CSV fixtures under tests/fixtures',async()=>{
+  const readFixture=name=>readFile(new URL(`../../tests/fixtures/${name}`,import.meta.url),'utf8');
+  const valid=loadWells(await readFixture('valid-wells.csv'));
+  assert.equal(valid.length,5);
+  assert.equal(valid.find(w=>w.id==='FX-004').depth_m,null);
+  assert.equal(valid.find(w=>w.id==='FX-005').depth_m,0);
+  const missing=loadWells(await readFixture('missing-status.csv'));
+  assert.equal(missing.length,3);
+  assert.deepEqual(missing.map(w=>w.status),['unknown','unknown','red']);
+  const quoted=loadWells(await readFixture('quoted-commas.csv'));
+  assert.equal(quoted.length,3);
+  assert.equal(quoted[1].name,'Orchard "East" Station, Plot 4');
+  const html=loadWells(await readFixture('html-names.csv'));
+  assert.equal(html.length,3);
+  assert.match(html[0].name,/<script>/);
+  const invalidCoords=await readFixture('invalid-coordinates.csv');
+  assert.throws(()=>loadWells(invalidCoords),/Record 3: provide valid latitude/);
+  const dupIds=await readFixture('duplicate-ids.csv');
+  assert.throws(()=>loadWells(dupIds),/Record 4: duplicate well ID "FX-301"/);
+  const emptyFile=await readFixture('empty.csv');
+  assert.throws(()=>loadWells(emptyFile),/header and at least one well/);
+  const headerOnly=await readFixture('header-only.csv');
+  assert.throws(()=>loadWells(headerOnly),/header and at least one well/);
 });

@@ -1,4 +1,4 @@
-import { STATUS, DEMO_WELLS, loadWells, filterWells, toCSV } from './data.js';
+import { STATUS, COLUMNS, DEMO_WELLS, parseCSV, loadWells, filterWells, toCSV } from './data.js';
 
 const $ = id => document.getElementById(id);
 const paths = {
@@ -29,11 +29,17 @@ const icon = name => `<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">$
 document.querySelectorAll('[data-icon]').forEach(el => el.innerHTML = icon(el.dataset.icon));
 const escape = text => String(text).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const state = { wells: DEMO_WELLS.map(w => ({...w})), demo: true, filename: '', view: 'overview', status: 'all', search: '', page: 1 };
-let map, markerGroup, toastTimer, selectedWell;
+let map, markerGroup, toastTimer, selectedWell, lastFocused;
 const markers = new Map();
 const pageSize = 6;
 
-function notify(message) { clearTimeout(toastTimer); $('toast').textContent = message; $('toast').hidden = false; toastTimer = setTimeout(() => $('toast').hidden = true, 5500); }
+function notify(message) {
+  const toast = $('toast');
+  clearTimeout(toastTimer);
+  toast.textContent = '';
+  requestAnimationFrame(() => { toast.textContent = message; toast.classList.add('is-visible'); });
+  toastTimer = setTimeout(() => { toast.classList.remove('is-visible'); toast.textContent = ''; }, 5500);
+}
 function badge(status) { return `<span class="status-badge status-${status}"><i class="status-dot ${status}-dot"></i>${STATUS[status].label}</span>`; }
 function dateLabel(value) { return value ? new Date(value + 'T00:00:00Z').toLocaleDateString('en-GB', { day:'2-digit',month:'short',year:'numeric',timeZone:'UTC' }) : 'Not provided'; }
 function filtered() { return filterWells(state.wells, state.search, state.status); }
@@ -124,14 +130,20 @@ function showWell(id) {
   const w=state.wells.find(w=>w.id===id);if(!w)return;selectedWell=w;
   $('detail-id').textContent=w.id;$('detail-title').textContent=w.name;
   $('detail-body').innerHTML=`${badge(w.status)}<dl class="detail-fields"><div><dt>District</dt><dd>${escape(w.district)}</dd></div><div><dt>Well depth</dt><dd>${w.depth_m===null?'Not provided':w.depth_m+' m'}</dd></div><div><dt>Latitude</dt><dd>${w.latitude}</dd></div><div><dt>Longitude</dt><dd>${w.longitude}</dd></div><div><dt>Last sampled</dt><dd>${dateLabel(w.last_sampled)}</dd></div><div><dt>Source</dt><dd>${state.demo?'Fictional sample':escape(state.filename)}</dd></div></dl><p class="detail-explanation">${w.status==='unknown'?'No status was provided for this well.':`This well is marked ${STATUS[w.status].label.toLowerCase()} in the ${state.demo?'sample':'uploaded'} data.`} No contamination prediction has been made.</p>`;
-  if(!$('detail-dialog').open)$('detail-dialog').showModal();
+  if (!$('detail-dialog').open) { lastFocused = document.activeElement; $('detail-dialog').showModal(); }
 }
 function download(name, text) {
   const url=URL.createObjectURL(new Blob(['\uFEFF',text],{type:'text/csv;charset=utf-8'}));const anchor=document.createElement('a');anchor.href=url;anchor.download=name;document.body.append(anchor);anchor.click();anchor.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
-function exportWells(redOnly=false) { const list=redOnly?state.wells.filter(w=>w.status==='red'):filtered();if(!list.length){notify('There are no wells to export with this filter.');return;}download(redOnly?'red_wells.csv':'sawas_wells.csv',toCSV(list));notify(`Exported ${list.length} ${state.demo?'sample ':''}well records.`); }
+function exportWells(redOnly=false) {
+  const list=redOnly?state.wells.filter(w=>w.status==='red'):filtered();
+  if(!list.length){notify('There are no wells to export with this filter.');return;}
+  download(redOnly?'red_wells.csv':'sawas_wells.csv',toCSV(list));
+  const isFiltered = !redOnly && (state.status !== 'all' || state.search.trim());
+  notify(`Exported ${list.length} ${redOnly?'red ':isFiltered?'filtered ':''}${state.demo?'sample ':''}well records.`);
+}
 function template() { download('sawas_template.csv','id,name,latitude,longitude,status,district,depth_m,last_sampled\r\nEXAMPLE-001,Fictional example well,13.7563,100.5018,unknown,Example district,,\r\n'); }
-function openUpload() { $('upload-error').hidden=true;$('csv-file').value='';$('upload-dialog').showModal(); }
+function openUpload() { $('upload-error').hidden=true;$('csv-file').value='';lastFocused=document.activeElement;$('upload-dialog').showModal(); }
 
 async function importFile(file) {
   if(!file)return;
@@ -143,15 +155,15 @@ async function importFile(file) {
     const wells=loadWells(text);
     state.wells=wells;state.demo=false;state.filename=file.name;state.status='all';state.search='';state.page=1;
     render();setView('overview');fitMap();$('upload-dialog').close();
-    const headers=text.replace(/^\uFEFF/,'').split(/\r?\n/)[0].split(',').map(h=>h.trim().toLowerCase());
-    const known=['id','name','latitude','longitude','status','district','depth_m','last_sampled'];const extras=headers.filter(h=>!known.includes(h));
+    const headers=parseCSV(text)[0].map(h=>h.trim().toLowerCase());
+    const extras=headers.filter(h=>!COLUMNS.includes(h));
     notify(`Imported ${wells.length} wells. Previous records replaced.${extras.length?' Extra columns were not imported; use the template to see supported fields.':''}`);
   }catch(error){$('upload-error').textContent=error.message;$('upload-error').hidden=false;$('csv-file').value='';}
 }
 
 document.querySelectorAll('[data-view]').forEach(button=>button.onclick=()=>setView(button.dataset.view));
 document.querySelector('.brand').onclick=e=>{e.preventDefault();setView('overview');};
-window.addEventListener('hashchange',()=>setView(location.hash.slice(1)));
+window.addEventListener('hashchange',()=>{const hash=location.hash.slice(1);if(Object.hasOwn(viewLabels,hash))setView(hash);});
 document.querySelectorAll('[data-map-status]').forEach(button=>button.onclick=()=>setFilter(button.dataset.mapStatus));
 for(const id of ['upload-button','sidebar-upload'])$(id).onclick=openUpload;
 for(const id of ['sidebar-template','guide-template','dialog-template'])$(id).onclick=template;
@@ -160,7 +172,10 @@ $('download-red-report').onclick=()=>exportWells(true);
 $('banner-action').onclick=()=>{if(state.demo)openUpload();else{state.wells=DEMO_WELLS.map(w=>({...w}));state.demo=true;state.filename='';state.search='';state.status='all';state.page=1;render();fitMap();notify('Sample workspace restored. Previously imported records are no longer loaded.');}};
 document.querySelectorAll('.close-dialog').forEach(button=>button.onclick=()=>$('upload-dialog').close());
 $('close-detail').onclick=()=>$('detail-dialog').close();
-document.querySelectorAll('dialog').forEach(dialog=>dialog.addEventListener('click',e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close();}}));
+document.querySelectorAll('dialog').forEach(dialog=>{
+  dialog.addEventListener('click',e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close();}});
+  dialog.addEventListener('close',()=>{if(lastFocused&&lastFocused.isConnected&&typeof lastFocused.focus==='function'){lastFocused.focus();}lastFocused=null;});
+});
 $('csv-file').onchange=e=>importFile(e.target.files[0]);
 const drop=$('drop-zone');['dragenter','dragover'].forEach(event=>drop.addEventListener(event,e=>{e.preventDefault();drop.classList.add('drag-over');}));['dragleave','drop'].forEach(event=>drop.addEventListener(event,e=>{e.preventDefault();drop.classList.remove('drag-over');}));drop.addEventListener('drop',e=>importFile(e.dataTransfer.files[0]));
 $('status-filter').onchange=e=>setFilter(e.target.value);
@@ -169,7 +184,7 @@ $('previous-page').onclick=()=>{state.page--;renderTable();};$('next-page').oncl
 $('fit-map').onclick=fitMap;
 $('view-red').onclick=()=>{setFilter('red');setView('inventory');$('well-search').focus();};
 document.addEventListener('click',e=>{const button=e.target.closest('[data-well-id]');if(button)showWell(button.dataset.wellId);if(e.target.id==='reset-filters'){state.search='';setFilter('all');}});
-$('detail-map').onclick=()=>{if(!selectedWell)return;const w=selectedWell;$('detail-dialog').close();state.search='';state.status='all';state.page=1;render();setView('overview');setTimeout(()=>{map?.invalidateSize();map?.setView([w.latitude,w.longitude],14);markers.get(w.id)?.openPopup();$('well-map').scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});},150);};
+$('detail-map').onclick=()=>{if(!selectedWell)return;const w=selectedWell;lastFocused=null;$('detail-dialog').close();if(!filtered().some(item=>item.id===w.id)){state.search='';state.status='all';state.page=1;render();}setView('overview');setTimeout(()=>{map?.invalidateSize();map?.setView([w.latitude,w.longitude],14);markers.get(w.id)?.openPopup();$('well-map').scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});},150);};
 document.querySelectorAll('.table-scroll').forEach(el=>{el.tabIndex=0;el.setAttribute('role','region');el.setAttribute('aria-label','Scrollable data table');});
 setupMap();render();setView(location.hash.slice(1)||'overview');setTimeout(fitMap,150);
 let resizeTimer;
