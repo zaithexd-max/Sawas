@@ -1,0 +1,4 @@
+id,name,latitude,longitude,status,district,depth_m,last_sampled
+FX-501,"<script>alert('xss')</script> Test Well",13.8050,100.5150,red,"North <b>Test</b> District",26.0,2026-11-15
+FX-502,"<img src=x onerror=alert(1)> Canal Well",13.7600,100.5500,amber,"Central <a href=""https://example.invalid"">Zone</a>",22.5,2026-11-16
+FX-503,"<b>Bold &amp; Escaped</b> ""Well""",13.7250,100.5850,green,"South &lt;Test&gt; District",17.0,2026-11-17

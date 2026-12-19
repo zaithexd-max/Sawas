@@ -1,0 +1,4 @@
+id,name,latitude,longitude,status,district,depth_m,last_sampled
+FX-301,First Duplicate Well,13.8100,100.5100,green,North Test District,21.0,2026-11-10
+FX-302,Unique Middle Well,13.7650,100.5450,amber,Central Test District,29.0,2026-11-11
+FX-301,Second Duplicate Well,13.7400,100.5750,red,South Test District,35.0,2026-11-15

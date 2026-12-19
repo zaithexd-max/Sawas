@@ -1,0 +1,6 @@
+id,name,latitude,longitude,status,district,depth_m,last_sampled
+FX-201,Valid Baseline Well,13.7800,100.5200,green,North Test District,20.0,2026-11-11
+FX-202,Latitude Too High Well,91.5000,100.5300,red,North Test District,25.0,2026-11-12
+FX-203,Longitude Too Low Well,13.7700,-181.2500,amber,West Test District,18.0,2026-11-13
+FX-204,Non-Numeric Coord Well,north,100.5400,unknown,East Test District,15.0,2026-11-14
+FX-205,Missing Longitude Well,13.7600,,green,South Test District,30.0,2026-11-15

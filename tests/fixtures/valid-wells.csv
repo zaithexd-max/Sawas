@@ -1,0 +1,6 @@
+id,name,latitude,longitude,status,district,depth_m,last_sampled
+FX-001,Northbrook Test Well,13.8125,100.5120,red,North Test District,24.5,2026-11-15
+FX-002,Cedar Hill Test Well,13.7640,100.5480,amber,Central Test District,31.0,2026-11-16
+FX-003,Willow Creek Test Well,13.7285,100.5810,green,East Test District,18.2,2026-11-17
+FX-004,Pine Valley Test Well,13.7910,100.4790,unknown,South Test District,,
+FX-005,Surface Spring Test Well,13.8400,100.5625,green,North Test District,0,2026-11-18
