@@ -1,0 +1,4 @@
+id,name,latitude,longitude,status,district,depth_m,last_sampled
+FX-101,Blank Status Well A,13.8010,100.5050,,West Test District,22.0,2026-11-10
+FX-102,Blank Status Well B,13.7520,100.5340,,Central Test District,19.5,2026-11-12
+FX-103,Flagged Control Well,13.7390,100.5720,red,East Test District,28.4,2026-11-14

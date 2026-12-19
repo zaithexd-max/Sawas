@@ -1,0 +1,4 @@
+id,name,latitude,longitude,status,district,depth_m,last_sampled
+FX-401,"Riverbend, North Sector Well",13.8210,100.4980,red,"North, Upper Basin",27.5,2026-11-14
+FX-402,"Orchard ""East"" Station, Plot 4",13.7720,100.5590,amber,"Central, Canal Side",19.0,2026-11-15
+FX-403,"Meadow, South, and Ridge Well",13.7310,100.5210,green,"South, Lower Basin",16.4,2026-11-16
