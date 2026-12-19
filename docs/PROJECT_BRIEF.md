@@ -1,17 +1,21 @@
 # Sawas project brief
 
-Status: awaiting the owner's project choice.
+Status: first website implemented; independent review and publication pending.
 
 Repository name: Sawas
 Visibility: public
 GitHub owner: zaithexd-max
 Repository: https://github.com/zaithexd-max/Sawas
 
-## Decisions needed
+## Current scope
 
-- What should the project do?
-- Who will use it?
-- What is the first feature that should work?
+Build the English well-monitoring website first, then add AI later. The first version uses browser-local CSV imports and explicitly fictional sample data. Source statuses are displayed without inferring contamination.
+
+## Decisions needed for AI
+
+- Real dataset, column units, and target contamination label.
+- Laboratory criteria and red-well thresholds.
+- Dependencies and evaluation plan for Random Forest, graph models, and uncertainty.
 
 ## Ready
 
@@ -19,4 +23,4 @@ Repository: https://github.com/zaithexd-max/Sawas
 - Task and pull request templates.
 - Multiple-assistant ownership and handoff workflow.
 
-Choose the application stack after the first feature is defined.
+Website source and run instructions are in `website/`. Continuation details are in `docs/CODEX_HANDOFF.md`.
