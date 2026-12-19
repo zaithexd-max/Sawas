@@ -1,30 +1,26 @@
-# Sawas well-monitoring website
+# Sawas well monitor
 
-An English dashboard for mapping wells and reviewing statuses supplied in CSV files. Uses fictional demonstration data until you import your own file.
+The map opens with 24 fictional wells in Bangkok. Choose **Import CSV** to replace them for this browser tab. Reloading restores the sample.
 
-## Run
+## Run locally
 
-Install Node.js, open this folder in a terminal, then run:
+From `website/` with Node.js installed, run `npm start` and open http://127.0.0.1:4173. No install or build step is needed. Run `npm run check` for syntax and `npm test` for CSV and filter tests.
 
-```sh
-npm start
-```
+## Explore
 
-Open http://127.0.0.1:4173. No package installation or build is needed. Internet is needed for OpenStreetMap tiles and the optional web fonts; records and tables still work if these services fail.
-
-## Check
-
-```sh
-npm test
-npm run check
-```
+- Choose **3D** and right-drag to rotate and tilt. Zoom in for buildings where map data is available. Use two fingers on a touch screen. **2D** restores a flat view.
+- Click a marker to see its details. A number groups nearby wells. Zoom in or select the group to inspect wells at the same location. Groups containing a red well appear red.
+- Search with `/` or choose a status. The map, list and inventory share the filter. **Export CSV** exports the matches. **Reports** can export all wells or all red wells.
+- The question mark opens the data guide and CSV template.
 
 ## CSV
 
-Download the proposed template from the website's Data guide. Required columns: `id`, `latitude`, `longitude`. Optional columns: `name`, `status`, `district`, `depth_m`, `last_sampled`. Coordinates are WGS84 decimal degrees; dates use YYYY-MM-DD. Status accepts red, amber, green, or unknown. Blank statuses stay unclassified. Each well must have one unique ID. Invalid files are rejected without replacing the current dataset. Up to 5 MB and 10,000 wells per CSV. Imports replace previous records; extra fields are not imported.
+Use UTF-8 and a unique `id` with `latitude` and `longitude` in decimal degrees. Optional columns include `name`, `status`, `district`, `depth_m`, and `last_sampled` (YYYY-MM-DD). Use red, amber, green or unknown. A blank status stays unclassified. Invalid files leave the previous data intact. Extra columns are ignored. The limit is 5 MB and 10,000 wells.
 
 ## Limits
 
-No AI models or automatic contamination rules are connected yet. Colors come only from source labels and do not establish water safety. Laboratory testing is required to confirm conditions. Future models will need adequate labeled data; limited data and uncertain predictions cannot provide definite answers. Uploaded records stay in the current browser tab and clear on reload. This version has no shared database or account system.
+No AI is running. Colors come from the source file. Small datasets limit future model reliability and probabilities cannot confirm water quality. Laboratory testing is required.
 
-Leaflet's license is in `dist/vendor/LEAFLET-LICENSE.txt`. Map data is attributed to OpenStreetMap on the map.
+The browser reads CSV data locally. Online basemaps request tiles for the viewing area, which can reveal the approximate area of interest. MapLibre GL uses OpenFreeMap. If WebGL or vector tiles are unavailable, Leaflet uses OpenStreetMap in 2D. With no network, use the inventory. Web Mercator limits polar positions to the map edge. Well details retain exact coordinates.
+
+Library licenses are in [dist/vendor](dist/vendor/). See [map checks](../docs/MAP_QA.md) and [browser results](../docs/MAP_RESULTS.md).
